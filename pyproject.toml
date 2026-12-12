@@ -120,9 +120,6 @@ dependencies = [
     "pycountry==24.6.1",
     "python-bidi>=0.6.11,<0.7",
     "rapidfuzz>=3.14.6,<4",
-    "spacy>=3.8.16,<3.9",
-    "preshed==3.0.13",
-    "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
     "bleach==6.4.0",
     "tinycss2==1.5.1",
     "gunicorn==23.0.0",
@@ -132,3 +129,6 @@ dependencies = [
     "coverage>=7.0",
     "tblib==3.2.2",
 ]
+
+[tool.vercel.scripts]
+build = "python vercel_build.py"
