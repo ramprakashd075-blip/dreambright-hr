@@ -220,6 +220,7 @@ urlpatterns.append(
 def white_labelling_company(request):
     white_labelling = getattr(settings, "WHITE_LABELLING", False)
     if white_labelling:
+        default_company_name = getattr(settings, "DEMO_COMPANY_NAME", "Horilla")
         hq = Company.objects.filter(hq=True).last()
         try:
             company = (
@@ -231,7 +232,7 @@ def white_labelling_company(request):
             company = hq
 
         return {
-            "white_label_company_name": company.company if company else "Horilla",
+            "white_label_company_name": company.company if company else default_company_name,
             "white_label_company": company,
         }
     else:
