@@ -25,7 +25,12 @@ from urllib.parse import parse_qs
 import phonenumbers
 import pycountry
 import pymupdf  # type: ignore
-import spacy
+try:
+    import spacy
+except ModuleNotFoundError as exc:
+    if exc.name != "spacy":
+        raise
+    spacy = None
 from dateutil import parser as dateutil_parser
 from django import template
 from django.contrib import messages
@@ -3931,7 +3936,11 @@ def delete_reject_reason(request):
 
 # Loaded once per worker process at import time (spaCy model load is slow;
 # never call spacy.load() inside a request-handling function).
-_resume_nlp = spacy.load("en_core_web_sm")
+_resume_nlp = spacy.load("en_core_web_sm") if spacy else None
+
+
+def _resume_entities(text):
+    return _resume_nlp(text).ents if _resume_nlp else ()
 
 
 def extract_text_with_font_info(pdf):
@@ -4157,8 +4166,8 @@ def extract_info(pdf):
 
     max_font_size = max(item["font_size"] for item in ranked_text)
     top_spans = [item for item in ranked_text if item["font_size"] == max_font_size]
-    name_doc = _resume_nlp(" ".join(item["text"] for item in top_spans))
-    person_names = [ent.text for ent in name_doc.ents if ent.label_ == "PERSON"]
+    name_entities = _resume_entities(" ".join(item["text"] for item in top_spans))
+    person_names = [ent.text for ent in name_entities if ent.label_ == "PERSON"]
     if person_names:
         extracted_info["full_name"] = " ".join(person_names)
     else:
@@ -4179,8 +4188,7 @@ def extract_info(pdf):
 
     gpe_address_candidate = None
 
-    doc = _resume_nlp(full_text)
-    for ent in doc.ents:
+    for ent in _resume_entities(full_text):
         if ent.label_ != "GPE":
             continue
         if not extracted_info["country"]:
