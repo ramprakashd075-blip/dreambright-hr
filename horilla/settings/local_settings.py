@@ -18,3 +18,8 @@ Examples:
     INSTALLED_APPS += ["client_portal"]
     MIDDLEWARE += ["client_portal.middleware.ClientTrackingMiddleware"]
 """
+
+# Use the Dreambright name before the demo company has been initialized.
+DEMO_COMPANY_NAME = "Dreambright"
+WHITE_LABELLING = True
+HORILLA_TELEMETRY = False
