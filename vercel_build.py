@@ -17,7 +17,12 @@ if os.environ.get("VERCEL_ENV") == "production":
     database_url = os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("DATABASE_URL")
     if not database_url or urlsplit(database_url).scheme not in {"postgres", "postgresql"}:
         raise SystemExit("Production PostgreSQL DATABASE_URL is required.")
-    if urlsplit(database_url).path != "/neondb" or not (urlsplit(database_url).hostname or "").endswith(".neon.tech"):
+    target = urlsplit(database_url)
+    allowed_hosts = {
+        "ep-shiny-wave-avszmgon.c-11.us-east-1.aws.neon.tech",
+        "ep-shiny-wave-avszmgon-pooler.c-11.us-east-1.aws.neon.tech",
+    }
+    if target.path != "/neondb" or target.hostname not in allowed_hosts:
         raise SystemExit("Unexpected production database target; migration stopped.")
     migration_env = dict(os.environ, DATABASE_URL=database_url)
     subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"], env=migration_env, check=True)
