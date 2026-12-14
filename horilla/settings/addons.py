@@ -7,7 +7,11 @@ in local_settings.py (imported after this module) — do not import them here.
 
 from .base import INSTALLED_APPS, MEDIA_ROOT, MEDIA_URL, STORAGES, env
 
-if env("AWS_ACCESS_KEY_ID", default=None):
+# Neon may inject AWS-style credentials for its own integration. Only enable
+# Horilla media storage when a bucket has been explicitly configured.
+_s3_configured = bool(env("AWS_ACCESS_KEY_ID", default=None) and env("AWS_STORAGE_BUCKET_NAME", default=None))
+
+if _s3_configured:
     AWS_ACCESS_KEY_ID = env("AWS_ACCESS_KEY_ID")
     AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY")
     AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME")
@@ -24,9 +28,9 @@ if env("AWS_ACCESS_KEY_ID", default=None):
     }
     AWS_S3_ADDRESSING_STYLE = env("AWS_S3_ADDRESSING_STYLE")
 
-if env("AWS_ACCESS_KEY_ID", default=None) and "storages" not in INSTALLED_APPS:
+if _s3_configured and "storages" not in INSTALLED_APPS:
     INSTALLED_APPS.append("storages")
 
-if env("AWS_ACCESS_KEY_ID", default=None) and "storages" in INSTALLED_APPS:
+if _s3_configured and "storages" in INSTALLED_APPS:
     MEDIA_URL = f"{env('MEDIA_URL')}/{env('NAMESPACE')}/"
     MEDIA_ROOT = f"{env('MEDIA_ROOT')}/{env('NAMESPACE')}/"
